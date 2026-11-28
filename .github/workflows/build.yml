@@ -41,6 +41,16 @@ jobs:
           perl -0pi -e 's#(</intent-filter>)#$1\n            <intent-filter>\n                <action android:name="android.intent.action.VIEW" />\n                <category android:name="android.intent.category.DEFAULT" />\n                <category android:name="android.intent.category.BROWSABLE" />\n                <data android:scheme="content" />\n                <data android:scheme="file" />\n                <data android:mimeType="application/pdf" />\n            </intent-filter>#' android/app/src/main/AndroidManifest.xml
           cat android/app/src/main/AndroidManifest.xml
 
+      - name: Otomatik belge tarayıcı (Google ML Kit)
+        run: |
+          cp native/*.java android/app/src/main/java/com/karakaplan/pdfetto/
+          cat >> android/app/build.gradle <<'GRADLE'
+
+          dependencies {
+              implementation 'com.google.android.gms:play-services-mlkit-document-scanner:16.0.0'
+          }
+          GRADLE
+
       - name: Sabit imza ayarı (güncellemeler eskisinin üzerine kurulabilsin)
         run: |
           cat >> android/app/build.gradle <<'GRADLE'

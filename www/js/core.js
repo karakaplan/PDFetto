@@ -261,3 +261,29 @@ export function vpRect(vp, r) {
   const a = vp.convertToViewportPoint(r[0], r[1]), b = vp.convertToViewportPoint(r[2], r[3]);
   return [a[0], a[1], b[0], b[1]];
 }
+
+/* ---------- otomatik belge tarayıcı (Google ML Kit, sadece telefonda) ---------- */
+export const hasAutoScan = () => !!(isNative && Pl.DocScanner);
+export function scanName() {
+  const d = new Date();
+  return 'Tarama ' + d.toLocaleDateString('tr-TR') + ' ' + d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }).replace(':', '.');
+}
+/** Döner: meta (başarılı), null (iptal), false (tarayıcı yok/başlatılamadı) */
+export async function autoScan() {
+  if (!hasAutoScan()) return false;
+  let r;
+  try {
+    r = await Pl.DocScanner.scan({ gallery: true });
+  } catch (e) {
+    if (e && (e.code === 'CANCELED' || /iptal|cancel/i.test(e.message || ''))) return null;
+    toast('Otomatik tarayıcı açılamadı: ' + (e && e.message || e), 4500);
+    return false;
+  }
+  busy('Kaydediliyor…');
+  try {
+    const bin = atob(r.pdf);
+    const u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return await saveDoc(u8, scanName());
+  } finally { busy(false); }
+}

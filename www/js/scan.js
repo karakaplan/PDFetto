@@ -1,5 +1,5 @@
 import { $, $$, el, go, back, guard, onLeave, toast, busy, busyText, ask, confirmDlg, dialog, openLayer, pickFiles, clamp, sheet } from './ui.js';
-import { PL, saveDoc, canvasBytes } from './core.js';
+import { PL, saveDoc, canvasBytes, scanName } from './core.js';
 import { icon } from './icons.js';
 
 const S = { items: [], size: 'a4' };
@@ -227,9 +227,7 @@ function cropDialog(it) {
 /* ---------- PDF oluştur ---------- */
 $('#sc-make').onclick = async () => {
   if (!S.items.length) return;
-  const d = new Date();
-  const def = 'Tarama ' + d.toLocaleDateString('tr-TR') + ' ' + d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }).replace(':', '.');
-  const name = await ask('PDF adı', def, { ok: 'Oluştur' });
+  const name = await ask('PDF adı', scanName(), { ok: 'Oluştur' });
   if (name == null) return;
   busy('PDF oluşturuluyor…');
   try {

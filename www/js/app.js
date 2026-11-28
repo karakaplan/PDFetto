@@ -1,6 +1,6 @@
 import { $, el, esc, back, goHome, current, toast, busy, ask, confirmDlg, sheet, dialog, openLayer, pickFiles, fmtSize, fmtDate } from './ui.js';
 import { hydrateIcons } from './icons.js';
-import { DB, importFiles, saveDoc, shareDoc, downloadDoc, APP, isNative, readExternalUri } from './core.js';
+import { DB, importFiles, saveDoc, shareDoc, downloadDoc, APP, isNative, readExternalUri, autoScan } from './core.js';
 import { openViewer, setViewerActions } from './viewer.js';
 import { openOrganize } from './organize.js';
 import { openMerge } from './merge.js';
@@ -106,7 +106,11 @@ $('.actions').addEventListener('click', async e => {
     renderList();
     if (added.length === 1) openViewer(added[0].id);
     else if (added.length) toast(added.length + ' belge eklendi');
-  } else if (a === 'scan') openScan();
+  } else if (a === 'scan') {
+    const m = await autoScan();
+    if (m === false) openScan();
+    else if (m) { renderList(); openViewer(m.id); toast(m.pages + ' sayfa tarandı · adını ⋮ menüsünden değiştirebilirsin', 3500); }
+  }
   else if (a === 'merge') openMerge();
   else {
     const titles = { organize: 'Sayfaları düzenle', annotate: 'Not / İmza', form: 'Form doldur' };
