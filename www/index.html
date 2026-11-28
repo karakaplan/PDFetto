@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>PDFetto</title>
+<link rel="stylesheet" href="css/app.css">
+<script src="lib/pdf-lib.min.js"></script>
+</head>
+<body>
+<div id="app">
+
+  <!-- ANA EKRAN -->
+  <section class="screen active" id="s-home">
+    <header class="bar">
+      <div class="brand"><span class="logo">P</span>PDFetto</div>
+    </header>
+    <main class="scroll pad">
+      <div class="actions">
+        <button class="act" data-act="open"><i data-ic="file"></i><b>PDF aç</b><small>Telefondan seç</small></button>
+        <button class="act" data-act="scan"><i data-ic="camera"></i><b>Tara</b><small>Fotoğraftan PDF</small></button>
+        <button class="act" data-act="merge"><i data-ic="merge"></i><b>Birleştir</b><small>Birden fazla PDF</small></button>
+        <button class="act" data-act="organize"><i data-ic="pages"></i><b>Sayfalar</b><small>Sırala · döndür · böl</small></button>
+        <button class="act" data-act="annotate"><i data-ic="pen"></i><b>Not / İmza</b><small>Yaz · çiz · imzala</small></button>
+        <button class="act" data-act="form"><i data-ic="form"></i><b>Form doldur</b><small>PDF formları</small></button>
+      </div>
+      <div class="sec-head"><h2>Belgelerim</h2><span id="doc-count" class="muted"></span></div>
+      <div id="doc-list" class="doc-list"></div>
+      <div id="doc-empty" class="empty hidden">
+        <i data-ic="file"></i>
+        <p>Henüz belge yok.<br>“PDF aç” veya “Tara” ile başla.</p>
+      </div>
+    </main>
+  </section>
+
+  <!-- GÖRÜNTÜLEYİCİ -->
+  <section class="screen" id="s-viewer">
+    <header class="bar">
+      <button class="ib" data-back><i data-ic="back"></i></button>
+      <div class="title" id="v-title"></div>
+      <button class="ib" id="v-search-btn"><i data-ic="search"></i></button>
+      <button class="ib" id="v-more"><i data-ic="more"></i></button>
+    </header>
+    <div class="searchbar hidden" id="v-searchbar">
+      <input id="v-q" type="search" placeholder="Belgede ara…" enterkeyhint="search" autocomplete="off">
+      <span id="v-hits" class="muted"></span>
+      <button class="ib sm" id="v-prev"><i data-ic="up"></i></button>
+      <button class="ib sm" id="v-next"><i data-ic="down"></i></button>
+      <button class="ib sm" id="v-sclose"><i data-ic="close"></i></button>
+    </div>
+    <div class="viewer" id="v-scroll"><div class="pages" id="v-pages"></div></div>
+    <button class="pageind" id="v-ind">1 / 1</button>
+    <div class="zoombtns">
+      <button class="ib round" id="v-zout"><i data-ic="minus"></i></button>
+      <button class="ib round" id="v-zin"><i data-ic="plus"></i></button>
+    </div>
+  </section>
+
+  <!-- SAYFA DÜZENLE -->
+  <section class="screen" id="s-organize">
+    <header class="bar">
+      <button class="ib" data-back><i data-ic="back"></i></button>
+      <div class="title"><span id="o-title"></span><small id="o-sub" class="muted"></small></div>
+      <button class="btn primary sm" id="o-save">Kaydet</button>
+    </header>
+    <main class="scroll pad"><div class="grid" id="o-grid"></div></main>
+    <footer class="tools" id="o-tools">
+      <button data-o="all"><i data-ic="checkall"></i><span>Tümü</span></button>
+      <button data-o="left"><i data-ic="left"></i><span>Öne</span></button>
+      <button data-o="right"><i data-ic="right"></i><span>Arkaya</span></button>
+      <button data-o="rotate"><i data-ic="rotate"></i><span>Döndür</span></button>
+      <button data-o="delete"><i data-ic="trash"></i><span>Sil</span></button>
+      <button data-o="extract"><i data-ic="split"></i><span>Ayır</span></button>
+    </footer>
+  </section>
+
+  <!-- BİRLEŞTİR -->
+  <section class="screen" id="s-merge">
+    <header class="bar">
+      <button class="ib" data-back><i data-ic="back"></i></button>
+      <div class="title">Birleştir</div>
+      <button class="btn primary sm" id="m-go">Birleştir</button>
+    </header>
+    <main class="scroll pad">
+      <p class="hint">Sırayla birleştirilecek belgelere dokun. Sırayı oklarla değiştirebilirsin.</p>
+      <div id="m-order" class="order-list"></div>
+      <div class="sec-head"><h2>Belgeler</h2><button class="btn sm" id="m-import">+ Telefondan ekle</button></div>
+      <div id="m-list" class="doc-list compact"></div>
+    </main>
+  </section>
+
+  <!-- NOT / İMZA -->
+  <section class="screen" id="s-annotate">
+    <header class="bar">
+      <button class="ib" data-back><i data-ic="back"></i></button>
+      <div class="title"><span id="a-title"></span><small id="a-sub" class="muted"></small></div>
+      <button class="ib" id="a-undo"><i data-ic="undo"></i></button>
+      <button class="btn primary sm" id="a-save">Kaydet</button>
+    </header>
+    <div class="a-stage" id="a-stage">
+      <div class="a-page" id="a-page">
+        <canvas id="a-pdf"></canvas>
+        <canvas id="a-ink"></canvas>
+        <div id="a-objs"></div>
+      </div>
+    </div>
+    <div class="a-nav">
+      <button class="ib" id="a-prev"><i data-ic="left"></i></button>
+      <span id="a-pnum">1 / 1</span>
+      <button class="ib" id="a-next"><i data-ic="right"></i></button>
+    </div>
+    <div class="a-opts" id="a-opts">
+      <div class="swatches" id="a-colors"></div>
+      <div class="widths" id="a-widths"></div>
+    </div>
+    <footer class="tools" id="a-tools">
+      <button data-t="hand"><i data-ic="hand"></i><span>Gezin</span></button>
+      <button data-t="pen"><i data-ic="pen"></i><span>Kalem</span></button>
+      <button data-t="hl"><i data-ic="marker"></i><span>Fosforlu</span></button>
+      <button data-t="text"><i data-ic="text"></i><span>Metin</span></button>
+      <button data-t="sig"><i data-ic="sign"></i><span>İmza</span></button>
+      <button data-t="erase"><i data-ic="eraser"></i><span>Silgi</span></button>
+    </footer>
+  </section>
+
+  <!-- FORM -->
+  <section class="screen" id="s-form">
+    <header class="bar">
+      <button class="ib" data-back><i data-ic="back"></i></button>
+      <div class="title"><span id="f-title"></span><small id="f-sub" class="muted"></small></div>
+      <button class="btn primary sm" id="f-save">Kaydet</button>
+    </header>
+    <div class="viewer" id="f-scroll"><div class="pages" id="f-pages"></div></div>
+  </section>
+
+  <!-- TARA -->
+  <section class="screen" id="s-scan">
+    <header class="bar">
+      <button class="ib" data-back><i data-ic="back"></i></button>
+      <div class="title">Tara<small id="sc-sub" class="muted"></small></div>
+      <button class="btn primary sm" id="sc-make">PDF yap</button>
+    </header>
+    <main class="scroll pad">
+      <div class="row gap">
+        <button class="btn big" id="sc-cam"><i data-ic="camera"></i>Kamera</button>
+        <button class="btn big" id="sc-gal"><i data-ic="image"></i>Galeri</button>
+      </div>
+      <div class="seg" id="sc-size">
+        <button data-v="a4" class="on">A4 sayfa</button>
+        <button data-v="img">Görsel boyutu</button>
+      </div>
+      <div class="grid" id="sc-grid"></div>
+      <div id="sc-empty" class="empty"><i data-ic="camera"></i><p>Belgenin fotoğrafını çek ya da galeriden seç.<br>Her fotoğraf bir sayfa olur.</p></div>
+    </main>
+  </section>
+
+</div>
+
+<!-- gizli dosya seçiciler -->
+<input type="file" id="in-pdf" accept="application/pdf" multiple hidden>
+<input type="file" id="in-cam" accept="image/*" capture="environment" hidden>
+<input type="file" id="in-gal" accept="image/*" multiple hidden>
+
+<div id="layer"></div>
+<div id="toast"></div>
+<div id="busy" class="hidden"><div class="spin"></div><p id="busy-msg"></p></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

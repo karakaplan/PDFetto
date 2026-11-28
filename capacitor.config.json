@@ -1,0 +1,8 @@
+{
+  "appId": "com.karakaplan.pdfetto",
+  "appName": "PDFetto",
+  "webDir": "www",
+  "android": {
+    "adjustMarginsForEdgeToEdge": "force"
+  }
+}
